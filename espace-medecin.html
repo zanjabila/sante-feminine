@@ -824,7 +824,7 @@ function initPage() {
   const accessCode = currentDoctor.code_acces || '';
   const codeDisplay = document.getElementById('accessCodeDisplay');
   if (codeDisplay) codeDisplay.textContent = accessCode || '———';
-  const link = `https://zanjabila.github.io/sante-feminine/auth-connexion.html?code=${encodeURIComponent(accessCode)}&mode=signup`;
+  const link = buildPatientSignupUrl(accessCode);
   setVal('shareLinkInput', link);
   renderArticles();
 }
@@ -1031,10 +1031,17 @@ function closeEditor(){document.getElementById('editorOverlay').classList.remove
 function closeEditorBg(e){if(e.target===document.getElementById('editorOverlay'))closeEditor();}
 
 let qrGenerated=false;
+function buildPatientSignupUrl(accessCode) {
+  const signupUrl = new URL('auth-connexion.html', window.location.href);
+  signupUrl.searchParams.set('code', accessCode);
+  signupUrl.searchParams.set('mode', 'signup');
+  return signupUrl.href;
+}
+
 function generateQR(){
   if(!currentDoctor) return;
   const accessCode = currentDoctor.code_acces || '';
-  const link=`https://zanjabila.github.io/sante-feminine/auth-connexion.html?code=${encodeURIComponent(accessCode)}&mode=signup`;
+  const link=buildPatientSignupUrl(accessCode);
   document.getElementById('qrUrl').textContent=link;
   const d=document.getElementById('qrDisplay'); d.innerHTML='';
   new QRCode(d,{text:link,width:120,height:120,colorDark:'#2C2420',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.H});
@@ -1065,7 +1072,7 @@ async function regenerateAccessCode(){
 
   document.getElementById('accessCodeDisplay').textContent = newCode;
   // Mettre à jour le lien et le QR
-  const link = `https://zanjabila.github.io/sante-feminine/auth-connexion.html?code=${encodeURIComponent(newCode)}&mode=signup`;
+  const link = buildPatientSignupUrl(newCode);
   document.getElementById('shareLinkInput').value = link;
   qrGenerated = false;
   showToast('🔄 Nouveau code généré : ' + newCode);
