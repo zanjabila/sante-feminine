@@ -9,6 +9,10 @@
    Puis exécuter `supabase/migrations/20260911_profile_photo.sql`.
    Puis exécuter `supabase/migrations/20260911_profile_photo_upsert_rls.sql`.
 3. Dans **Authentication > URL Configuration**, autoriser :
+   - `https://masantefeminine.be/email-confirme.html`
+   - `https://masantefeminine.be/reset-password.html`
+   - `https://www.masantefeminine.be/email-confirme.html`
+   - `https://www.masantefeminine.be/reset-password.html`
    - `https://zanjabila.github.io/sante-feminine/email-confirme.html`
    - `https://zanjabila.github.io/sante-feminine/reset-password.html`
 4. Créer le compte administrateur dans Supabase Auth et définir dans ses
