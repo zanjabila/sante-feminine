@@ -65,6 +65,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-d
   cursor:pointer;transition:all .2s;
 }
 .pw-btn:hover{background:#B8856F;}
+.pw-signup{display:inline-block;margin-top:16px;color:#F1C4B4;font-size:14px;font-weight:500;}
+.pw-signup:hover,.pw-signup:focus-visible{color:white;}
 .pw-footer{font-size:11px;color:rgba(255,255,255,.2);margin-top:20px;font-weight:300;}
 
 /* ─── NAV ─── */
@@ -378,6 +380,7 @@ body{top:0 !important;}
       placeholder="Mot de passe" onkeydown="if(event.key==='Enter') checkDoctorPassword()">
     <div class="pw-error" id="pwError">Identifiants incorrects. Réessayez.</div>
     <button class="pw-btn" onclick="checkDoctorPassword()">Accéder à mon espace →</button>
+    <a class="pw-signup" href="inscription-medecin.html">Créer un compte médecin</a>
     <div class="pw-footer">Santé Féminine · Espace praticien</div>
   </div>
 </div>
