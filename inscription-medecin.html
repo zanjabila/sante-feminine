@@ -316,7 +316,7 @@ async function submitInscription() {
   const inami = document.getElementById('inami').value.trim();
 
   // Inscription via Supabase Auth (mot de passe haché, email de confirmation envoyé)
-  const confirmationUrl = 'https://zanjabila.github.io/sante-feminine/email-confirme.html';
+  const confirmationUrl = new URL('email-confirme.html', window.location.href).href;
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(confirmationUrl)}`, {
       method: 'POST',
