@@ -26,6 +26,9 @@ for (const file of htmlFiles) {
 }
 
 const allHtml = htmlFiles.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+if (/https:\/\/zanjabila\.github\.io\/sante-feminine\//i.test(allHtml)) {
+  fail('global', 'lien d’application encore figé sur GitHub Pages; utiliser des URLs relatives au domaine courant');
+}
 if (/eylacare2025/i.test(allHtml)) fail('global', 'ancien mot de passe admin encore présent');
 if (/id=["']card(Number|Cvv|Expiry|Name)["']/i.test(allHtml)) fail('global', 'champ bancaire simulé encore présent');
 if (!fs.existsSync(path.join(root, 'supabase/migrations/20260907_pilot_security.sql'))) {
