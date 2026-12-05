@@ -317,30 +317,45 @@ async function submitInscription() {
 
   // Inscription via Supabase Auth (mot de passe haché, email de confirmation envoyé)
   const confirmationUrl = 'https://zanjabila.github.io/sante-feminine/email-confirme.html';
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(confirmationUrl)}`, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY},
-    body: JSON.stringify({
-      email, password,
-      data: { role:'medecin', nom, prenom, specialite, inami: inami||null }
-    })
-  });
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(confirmationUrl)}`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY},
+      body: JSON.stringify({
+        email, password,
+        data: { role:'medecin', nom, prenom, specialite, inami: inami||null }
+      })
+    });
 
-  const data = await res.json();
-
-  if(res.ok) {
-    document.getElementById('step2').style.display='none';
-    document.getElementById('successSection').style.display='block';
-  } else {
-    const msg = (data.msg||data.error_description||'').toLowerCase();
-    if(msg.includes('already registered')||msg.includes('already been registered')){
-      backToStep1();
-      showError('emailError','Cet email est déjà utilisé. Connectez-vous.');
-    } else if(msg.includes('rate limit')){
-      showError('paymentError','Trop de tentatives — quota email atteint. Réessayez dans 1 heure.');
-    } else {
-      showError('paymentError','Une erreur est survenue. Réessayez.');
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      document.getElementById('step2').style.display='none';
+      document.getElementById('successSection').style.display='block';
+      return;
     }
+
+    const message = String(data.msg || data.message || data.error_description || data.error || '').toLowerCase();
+    if (message.includes('already registered') || message.includes('already been registered') || message.includes('already exists')) {
+      backToStep1();
+      showError('emailError','Cette adresse e-mail est déjà inscrite. Essaie de te connecter ou utilise une autre adresse.');
+    } else if (message.includes('rate limit') || message.includes('email rate limit')) {
+      showError('paymentError','La limite d’envoi d’e-mails est atteinte. Réessaie plus tard ou contacte-nous pour activer ton compte.');
+    } else if (message.includes('password') && (message.includes('weak') || message.includes('short') || message.includes('least'))) {
+      backToStep1();
+      showError('passwordError','Le mot de passe doit comporter au moins 8 caractères et respecter les critères de sécurité.');
+    } else if (message.includes('invalid email') || message.includes('email address')) {
+      backToStep1();
+      showError('emailError','Vérifie le format de ton adresse e-mail.');
+    } else if (message.includes('redirect') || message.includes('url not allowed')) {
+      showError('paymentError','Le lien de confirmation n’est pas encore autorisé dans la configuration du site. Contacte l’administratrice.');
+    } else if (message.includes('database error') || message.includes('saving new user')) {
+      showError('paymentError','Le compte n’a pas pu être créé à cause d’un problème de configuration. Aucun compte n’a été confirmé : contacte l’administratrice.');
+    } else {
+      showError('paymentError',`Inscription impossible (erreur ${res.status}). Réessaie plus tard ou contacte l’administratrice en indiquant ce numéro.`);
+    }
+  } catch (error) {
+    showError('paymentError','Impossible de joindre le service d’inscription. Vérifie ta connexion internet puis réessaie.');
+  } finally {
     btn.disabled=false;
     btn.innerHTML='🔒 Créer mon compte pilote';
   }
