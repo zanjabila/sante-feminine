@@ -956,7 +956,7 @@ async function sbCreatePatiente(email, prenom, nom, password, accessCode) {
   }
 
   // Inscription via Supabase Auth — le trigger crée la fiche patiente liée au médecin
-  const confirmationUrl = 'https://zanjabila.github.io/sante-feminine/email-confirme.html';
+  const confirmationUrl = new URL('email-confirme.html', window.location.href).href;
   const res = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(confirmationUrl)}`, {
     method: 'POST',
     headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY},
@@ -993,7 +993,7 @@ function showForgotPassword() {
 }
 
 async function sendResetEmail(email) {
-  const redirectUrl = 'https://zanjabila.github.io/sante-feminine/reset-password.html';
+  const redirectUrl = new URL('reset-password.html', window.location.href).href;
   const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectUrl)}`, {
     method: 'POST',
     headers: {
@@ -1037,9 +1037,9 @@ function handleLogin() {
     btn.innerHTML = 'Se connecter';
     if (result.patiente) {
       sessionStorage.setItem('patiente', JSON.stringify(result.patiente));
-      const redirect = result.patiente.medecin_id
-        ? `https://zanjabila.github.io/sante-feminine/index.html?medecin=${result.patiente.medecin_id}`
-        : 'https://zanjabila.github.io/sante-feminine/index.html';
+      const redirectUrl = new URL('index.html', window.location.href);
+      if (result.patiente.medecin_id) redirectUrl.searchParams.set('medecin', result.patiente.medecin_id);
+      const redirect = redirectUrl.href;
       window.location.href = redirect;
     } else if (result.error === 'non_confirme') {
       showError('loginPasswordError', 'Email non confirmé. Cliquez sur le lien reçu par email.');
